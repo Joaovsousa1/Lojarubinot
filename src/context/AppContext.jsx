@@ -65,55 +65,55 @@ export function AppProvider({ children }) {
   const loadData = useCallback(async (userId) => {
     if (!userId) return
     const myLoad = ++loadIdRef.current
-    setDataLoaded(false)
-    setLoadError(null)
+    try {
+      setDataLoaded(false)
+      setLoadError(null)
 
-    if (myLoad !== loadIdRef.current) return
+      if (myLoad !== loadIdRef.current) return
 
-    const [
-      { data: c, error: ce },
-      { data: it, error: ie },
-      { data: ac, error: ae },
-      { data: nt, error: ne },
-      { data: st, error: se },
-    ] = await Promise.all([
-      supabase.from('coins').select('*').eq('user_id', userId).order('date', { ascending: false }),
-      supabase.from('items').select('*').eq('user_id', userId).order('date_entry', { ascending: false }),
-      supabase.from('accounts').select('*').eq('user_id', userId).order('date_entry', { ascending: false }),
-      supabase.from('notes').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
-      supabase.from('settings').select('*').eq('user_id', userId).single(),
-    ])
+      const [
+        { data: c, error: ce },
+        { data: it, error: ie },
+        { data: ac, error: ae },
+        { data: nt, error: ne },
+        { data: st, error: se },
+      ] = await Promise.all([
+        supabase.from('coins').select('*').eq('user_id', userId).order('date', { ascending: false }),
+        supabase.from('items').select('*').eq('user_id', userId).order('date_entry', { ascending: false }),
+        supabase.from('accounts').select('*').eq('user_id', userId).order('date_entry', { ascending: false }),
+        supabase.from('notes').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+        supabase.from('settings').select('*').eq('user_id', userId).maybeSingle(),
+      ])
 
-    if (myLoad !== loadIdRef.current) return
+      if (myLoad !== loadIdRef.current) return
 
-    const firstErr = ce || ie || ae
-    if (firstErr) {
-      const errInfo = { code: firstErr.code ?? '', message: firstErr.message ?? 'Erro desconhecido', details: firstErr.details ?? '' }
-      console.error('[loadData] erro:', errInfo)
-      setLoadError(errInfo)
+      const firstErr = ce || ie || ae || ne || se
+      if (firstErr) {
+        const errInfo = { code: firstErr.code ?? '', message: firstErr.message ?? 'Erro desconhecido', details: firstErr.details ?? '' }
+        console.error('[loadData] erro:', errInfo)
+        setLoadError(errInfo)
+        return
+      }
+
+      if (!ce) setCoins((c ?? []).map(dbToCoin))
+      if (!ie) setItems((it ?? []).map(dbToItem))
+      if (!ae) setAccounts((ac ?? []).map(dbToAccount))
+      if (!ne) setNotes((nt ?? []).map(dbToNote))
+
+
+      let saved = st ? { ...DEFAULT_SETTINGS, ...st.data } : DEFAULT_SETTINGS
+      if (saved.coinPrices.buy10k < 5) saved = { ...saved, coinPrices: DEFAULT_SETTINGS.coinPrices }
+      if (!saved.rcRate) saved = { ...saved, rcRate: 0.087 }
+      settingsRef.current = saved
+      setSettings(saved)
+      setDataLoaded(true)
+    } catch (error) {
+      if (myLoad === loadIdRef.current) setLoadError({ message: error.message })
     }
-    if (ne) console.error('[loadData] notes:', ne.code, ne.message)
-
-    if (!ce) setCoins((c ?? []).map(dbToCoin))
-    if (!ie) setItems((it ?? []).map(dbToItem))
-    if (!ae) setAccounts((ac ?? []).map(dbToAccount))
-    if (!ne) setNotes((nt ?? []).map(dbToNote))
-    if (se && se.code !== 'PGRST116') {
-      console.error('[loadData] settings:', se.code, se.message)
-      addToast(`Erro ao carregar configurações: ${se.message}`)
-    }
-
-    let saved = st ? { ...DEFAULT_SETTINGS, ...st.data } : DEFAULT_SETTINGS
-    if (saved.coinPrices.buy10k < 5) saved = { ...saved, coinPrices: DEFAULT_SETTINGS.coinPrices }
-    if (!saved.rcRate) saved = { ...saved, rcRate: 0.087 }
-    settingsRef.current = saved
-    setSettings(saved)
-    setDataLoaded(true)
-  }, [addToast])
+  }, [])
 
   const reloadData = useCallback(() => {
     if (!user?.id) return
-    loadedForId.current = null
     loadData(user.id)
   }, [user?.id, loadData])
 
@@ -123,7 +123,7 @@ export function AppProvider({ children }) {
     if (uid === loadedForId.current) return
     loadedForId.current = uid
     if (uid) loadData(uid)
-    else { setCoins([]); setItems([]); setAccounts([]); setNotes([]); setDataLoaded(false) }
+    else { ++loadIdRef.current; setCoins([]); setItems([]); setAccounts([]); setNotes([]); setDataLoaded(false) }
   }, [user?.id, loadData])
 
   // ── DB shape converters ────────────────────────────────────────────────────

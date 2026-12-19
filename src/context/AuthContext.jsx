@@ -5,30 +5,40 @@ const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser]             = useState(null)
-  const [profile, setProfile]       = useState(null)
-  const [loading, setLoading]       = useState(true)
-  const [profileLoading, setProfileLoading] = useState(false)
+  const [result, setResult] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const request = React.useRef(0)
 
-  const fetchProfile = async (userId, userEmail) => {
-    setProfileLoading(true)
-    let { data } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single()
-
-    if (!data) {
-      const { data: created } = await supabase
-        .from('profiles')
-        .insert({ id: userId, email: userEmail ?? '', plan_active: true })
-        .select()
-        .single()
-      data = created
+  const fetchProfile = React.useCallback(async (userId, email) => {
+    const id = ++request.current
+    try {
+      const read = () => supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
+      let { data, error } = await read()
+      if (error) throw error
+      if (id !== request.current) return
+      if (!data) {
+        const created = await supabase.from('profiles')
+          .insert({ id: userId, email: email ?? '', plan_active: true }).select().single()
+        if (created.error?.code === '23505') data = (await read()).data
+        else if (created.error) throw created.error
+        else data = created.data
+      }
+      if (!data) throw new Error('Perfil indisponível')
+      if (id === request.current) setResult({ userId, data })
+    } catch (error) {
+      if (id === request.current) setResult({ userId, error })
     }
+  }, [])
 
-    setProfile(data ?? null)
-    setProfileLoading(false)
-  }
+  useEffect(() => {
+    if (user) fetchProfile(user.id, user.email)
+    else setResult(null)
+    return () => { ++request.current }
+  }, [user?.id, user?.email, fetchProfile])
+
+  const current = user && result?.userId === user.id ? result : null
+  const profile = current?.data ?? null
+  const profileError = current?.error
 
   useEffect(() => {
     let sub
@@ -38,15 +48,12 @@ export function AuthProvider({ children }) {
         const { data: { session }, error } = await supabase.auth.getSession()
         if (error) {
           console.error('[auth] getSession error:', error.message)
-          try { Object.keys(localStorage).forEach(k => { if (k.startsWith('sb-')) localStorage.removeItem(k) }) } catch {}
           setLoading(false)
           return
         }
         setUser(session?.user ?? null)
-        if (session?.user) fetchProfile(session.user.id, session.user.email)
       } catch (e) {
         console.error('[auth] init exception:', e.message)
-        try { Object.keys(localStorage).forEach(k => { if (k.startsWith('sb-')) localStorage.removeItem(k) }) } catch {}
       } finally {
         setLoading(false)
       }
@@ -60,8 +67,6 @@ export function AuthProvider({ children }) {
         if (prev?.id && next?.id && prev.id === next.id) return prev
         return next
       })
-      if (session?.user) fetchProfile(session.user.id, session.user.email)
-      else setProfile(null)
     })
     sub = subscription
 
@@ -88,7 +93,7 @@ export function AuthProvider({ children }) {
   )
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, isAdmin, planActive, signIn, signOut, refreshProfile }}>
+    <AuthContext.Provider value={{ user, profile, profileError, loading: loading || (!!user && !current), isAdmin, planActive, signIn, signOut, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   )

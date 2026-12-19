@@ -54,15 +54,12 @@ function ToastContainer() {
 
 // ── Main app shell ─────────────────────────────────────────────────────────
 function LoadErrorBanner() {
-  const { dataLoaded, loadError, loadData } = useApp()
+  const { loadError, loadData } = useApp()
   const { signOut } = useAuth()
-  const [dismissed, setDismissed] = React.useState(false)
-
-  if (dismissed || !dataLoaded || !loadError) return null
 
   const msg = loadError.message ?? ''
   const isAuthError = msg.includes('JWT') || msg.includes('auth') || loadError.code === 'PGRST301' || loadError.code === '401' || msg.includes('expired')
-  const isNetworkError = !loadError.code && !msg
+  const isNetworkError = !loadError.code && (!msg || /fetch|network|timeout/i.test(msg))
 
   return (
     <div className="px-4 py-3 text-xs" style={{ backgroundColor: '#1c0a00', borderBottom: '1px solid #b45309' }}>
@@ -73,10 +70,10 @@ function LoadErrorBanner() {
           </div>
           <div style={{ color: '#d97706' }}>
             {isAuthError
-              ? 'Sua sessão expirou. Faça logout e entre novamente — seus dados estão seguros.'
+              ? 'Sua sessão expirou. Faça logout e entre novamente.'
               : isNetworkError
                 ? 'Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.'
-                : `Erro: ${msg || loadError.code || 'desconhecido'}. Seus dados estão no servidor.`}
+                : `Erro: ${msg || loadError.code || 'desconhecido'}.`}
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -92,8 +89,7 @@ function LoadErrorBanner() {
               Fazer logout
             </button>
           )}
-          <button onClick={() => setDismissed(true)}
-            style={{ color: '#d97706', opacity: 0.6, background: 'none', border: 'none', cursor: 'pointer', fontSize: 16 }}>✕</button>
+
         </div>
       </div>
     </div>
@@ -101,7 +97,9 @@ function LoadErrorBanner() {
 }
 
 function AppShell() {
-  const { activeModule } = useApp()
+  const { activeModule, dataLoaded, loadError } = useApp()
+  if (loadError) return <LoadErrorBanner />
+  if (!dataLoaded) return <LoadingScreen />
   const modules = [
     { id: 'dashboard', el: <Dashboard /> },
     { id: 'coins',     el: <CoinsModule /> },
@@ -116,7 +114,7 @@ function AppShell() {
     <div className="flex min-h-screen" style={{ backgroundColor: '#0e0919' }}>
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-y-auto">
-        <LoadErrorBanner />
+
         <main className="flex-1">
           {modules.map(m => (
             <div key={m.id} style={{ display: activeModule === m.id ? 'block' : 'none' }}>
@@ -163,9 +161,21 @@ function ExpiryBanner() {
 }
 
 // ── Route guards ───────────────────────────────────────────────────────────
+function ProfileError() {
+  const { refreshProfile, signOut } = useAuth()
+  return (
+    <div role="alert" className="p-6 text-center text-white bg-gray-900 min-h-screen">
+      <p>Não foi possível carregar seu perfil. Verifique a conexão com o servidor.</p>
+      <button className="p-3 underline" onClick={refreshProfile}>Tentar novamente</button>
+      <button className="p-3 underline" onClick={signOut}>Sair</button>
+    </div>
+  )
+}
+
 function RequireAuth({ children }) {
-  const { user, loading, planActive, isAdmin } = useAuth()
+  const { user, profileError, loading, planActive, isAdmin } = useAuth()
   if (loading) return <LoadingScreen />
+  if (profileError) return <ProfileError />
   if (!user) return <Navigate to="/login" replace />
   if (isAdmin) return children            // admin never gets blocked
   if (!planActive) return <PlanExpiredPage />
@@ -178,8 +188,9 @@ function RequireAuth({ children }) {
 }
 
 function RequireAdmin({ children }) {
-  const { user, loading, isAdmin } = useAuth()
+  const { user, profileError, loading, isAdmin } = useAuth()
   if (loading) return <LoadingScreen />
+  if (profileError) return <ProfileError />
   if (!user || !isAdmin) return <Navigate to="/login" replace />
   return children
 }

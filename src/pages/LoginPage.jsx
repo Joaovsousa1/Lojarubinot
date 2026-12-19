@@ -206,6 +206,7 @@ export default function LoginPage() {
       setLoading(false)
       if (!err) return
       const msg = err.message ?? ''
+      if (/fetch|network|timeout/i.test(msg)) { setError('Servidor indisponível. Tente novamente em alguns minutos.'); return }
       if (msg === 'Invalid login credentials') { setError('E-mail ou senha incorretos.'); return }
       if (msg.includes('Email not confirmed')) { setError('Confirme seu e-mail antes de entrar.'); return }
       setError(msg || 'E-mail ou senha incorretos.')
