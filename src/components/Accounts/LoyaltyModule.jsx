@@ -308,7 +308,7 @@ function LoyaltyCard({ acc, onEdit, onDelete, onSell }) {
         {/* Preços */}
         <div className="rounded-xl px-3 py-2.5 mt-auto"
           style={{ backgroundColor: '#130e1e', border: '1px solid #2a2040' }}>
-          <div className="loyalty-prices grid grid-cols-3 gap-1 text-center tabular-nums">
+          <div className="loyalty-prices grid gap-1 text-center tabular-nums">
             <div>
               <div className="text-sm text-slate-300 mb-0.5">Compra</div>
               <div className="text-base font-bold text-white">{formatCurrency(acc.buyPrice)}</div>

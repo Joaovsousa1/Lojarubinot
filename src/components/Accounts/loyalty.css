@@ -21,7 +21,8 @@
 .loyalty-card { container-type: inline-size; }
 .loyalty-row { grid-template-columns: minmax(0, 1fr) 6rem 9rem; }
 .loyalty-row > :nth-child(2) { text-align: center; }
-@container (max-width: 385px) {
+.loyalty-prices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container (max-width: 420px) {
   .loyalty-prices { grid-template-columns: 1fr; }
   .loyalty-prices > div { display: flex; align-items: baseline; justify-content: space-between; }
 }
