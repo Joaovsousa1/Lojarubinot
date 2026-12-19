@@ -30,7 +30,7 @@ function GemIcon({ size = 28 }) {
   )
 }
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate }) {
   const { activeModule, setActiveModule, accountsTab, setAccountsTab, coins, items, accounts, notes, settings } = useApp()
   const { profile } = useAuth()
 
@@ -116,7 +116,7 @@ export default function Sidebar() {
                 return (
                   <div key={id}>
                     <button
-                      onClick={() => { setActiveModule(id); if (id === 'accounts') setAccountsTab('contas') }}
+                      onClick={() => { onNavigate?.(); setActiveModule(id); if (id === 'accounts') setAccountsTab('contas') }}
                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 relative overflow-hidden"
                       style={{
                         backgroundColor: active ? 'rgba(124,58,237,0.22)' : 'transparent',
@@ -160,7 +160,7 @@ export default function Sidebar() {
                       return (
                         <button
                           key={sub.id}
-                          onClick={() => { setActiveModule(id); setAccountsTab(sub.id) }}
+                          onClick={() => { onNavigate?.(); setActiveModule(id); setAccountsTab(sub.id) }}
                           className="w-full flex items-center gap-2 rounded-lg transition-all duration-150"
                           style={{
                             padding: '4px 10px 4px 36px',

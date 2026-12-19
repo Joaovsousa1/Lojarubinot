@@ -76,7 +76,7 @@ function ProfitPeriodSection({ coins, items, accounts, loyaltyAccounts, rate, hi
           </div>
           <div>
             <h2 className="text-base font-bold text-white">Lucro por período</h2>
-            <p className="text-xs mt-0.5" style={{ color: '#475569' }}>Selecione o intervalo de tempo</p>
+            <p className="text-xs mt-0.5" style={{ color: '#94a3b8' }}>Selecione o intervalo de tempo</p>
           </div>
         </div>
 
@@ -122,7 +122,7 @@ function ProfitPeriodSection({ coins, items, accounts, loyaltyAccounts, rate, hi
             <div key={s.label} className="flex flex-col items-center gap-1 min-w-[80px]">
               <div className="text-xl">{s.icon}</div>
               <div className="text-sm font-black" style={{ color: s.color }}>{msk(s.value)}</div>
-              <div className="text-[10px] font-semibold" style={{ color: '#475569' }}>{s.label}</div>
+              <div className="text-[10px] font-semibold" style={{ color: '#94a3b8' }}>{s.label}</div>
             </div>
           ))}
         </div>
@@ -149,7 +149,7 @@ function ProfitPeriodSection({ coins, items, accounts, loyaltyAccounts, rate, hi
       )}
 
       {/* all-period mini cards */}
-      <div className="grid grid-cols-4 gap-2 mt-5" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">
         {data.map((p, i) => (
           <button key={p.label} onClick={() => setActive(i)}
             className="rounded-xl p-3 text-left transition-all"
@@ -231,7 +231,7 @@ function StatCard({ icon: Icon, color, title, main, sub, note, trend }) {
 
       <div className="text-xs font-semibold mb-1.5" style={{ color: '#64748b', letterSpacing: '0.05em', textTransform: 'uppercase' }}>{title}</div>
       <div className="text-2xl font-black mb-1" style={{ color: '#f1f5f9', letterSpacing: '-0.5px' }}>{main}</div>
-      {sub && <div className="text-xs" style={{ color: '#475569' }}>{sub}</div>}
+      {sub && <div className="text-xs" style={{ color: '#94a3b8' }}>{sub}</div>}
       {note && (
         <div className="mt-2 text-xs font-semibold px-2 py-1 rounded-lg inline-block"
           style={{ backgroundColor: color + '14', color }}>
@@ -345,7 +345,7 @@ function ItemRow({ item }) {
           <span className="text-sm font-semibold truncate" style={{ color: '#e2e8f0' }}>{item.name}</span>
           <TierBadge tier={item.tier} />
         </div>
-        <div className="text-xs mt-0.5" style={{ color: '#475569' }}>{item.server || '—'}</div>
+        <div className="text-xs mt-0.5" style={{ color: '#94a3b8' }}>{item.server || '—'}</div>
       </div>
       <div className="text-xs font-black shrink-0 px-2 py-1 rounded-lg"
         style={{ backgroundColor: sc.primary + '22', color: sc.accent, border: `1px solid ${sc.primary}33` }}>
@@ -383,7 +383,7 @@ function AccountRow({ account: a }) {
         <div className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>
           {a.charName || `${a.vocation} Lv${a.level}`}
         </div>
-        <div className="text-xs mt-0.5" style={{ color: '#475569' }}>{a.server} · Lv {a.level}</div>
+        <div className="text-xs mt-0.5" style={{ color: '#94a3b8' }}>{a.server} · Lv {a.level}</div>
       </div>
       <div className="flex flex-col items-end gap-1">
         <div className="text-xs font-bold" style={{ color: '#94a3b8' }}>{formatCurrency(a.sellPrice)}</div>
@@ -465,7 +465,7 @@ export default function Dashboard() {
   const curMonthLabel = new Date().toLocaleString('pt-BR', { month: 'long', year: 'numeric' })
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="p-3 sm:p-6 space-y-6 max-w-7xl mx-auto">
 
       {/* ── Header ── */}
       <div className="flex items-start justify-between flex-wrap gap-3">
@@ -476,7 +476,7 @@ export default function Dashboard() {
           <h1 className="font-black text-white" style={{ fontSize: 28, letterSpacing: '-0.5px' }}>
             Dashboard
           </h1>
-          <p className="text-sm mt-1 capitalize" style={{ color: '#475569' }}>{curMonthLabel}</p>
+          <p className="text-sm mt-1 capitalize" style={{ color: '#94a3b8' }}>{curMonthLabel}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -619,7 +619,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Chart + Recent Sales ── */}
-      <div className="grid gap-4" style={{ gridTemplateColumns: 'minmax(0,7fr) minmax(0,3fr)' }}>
+      <div className="grid gap-4 grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
 
         {/* Gráfico */}
         <div className="rounded-2xl p-5 relative overflow-hidden"
@@ -627,7 +627,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-5">
             <div>
               <h2 className="text-base font-bold text-white">Lucro — últimos 6 meses</h2>
-              <p className="text-xs mt-0.5" style={{ color: '#475569' }}>Evolução mensal em PIX (R$)</p>
+              <p className="text-xs mt-0.5" style={{ color: '#94a3b8' }}>Evolução mensal em PIX (R$)</p>
             </div>
             <div className="flex gap-4 flex-wrap">
               {[['#f59e0b','Coins'],['#a855f7','Itens'],['#22c55e','Contas']].map(([c,l]) => (

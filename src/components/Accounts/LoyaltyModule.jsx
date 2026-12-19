@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react'
-import { Plus, Pencil, Trash2, Star, DollarSign, Search, TrendingUp, Users, CheckCircle } from 'lucide-react'
+import { Copy, LayoutGrid, List, Plus, Pencil, Trash2, Star, DollarSign, Search, TrendingUp, Users, CheckCircle } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { formatCurrency, formatNumber, formatDate, STATUS_COLORS, getLoyaltyInfo } from '../../utils/helpers'
 import Modal from '../UI/Modal'
@@ -40,15 +40,15 @@ function StatusBadge({ status }) {
 
 function StatCard({ icon: Icon, label, value, color, sub }) {
   return (
-    <div className="rounded-2xl p-4 flex items-center gap-3"
+    <div className="rounded-2xl p-3 flex items-center gap-3"
       style={{ backgroundColor: '#1e1630', border: '1px solid rgba(124,58,237,0.18)', boxShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>
-      <div className="p-2.5 rounded-xl shrink-0" style={{ backgroundColor: `${color}22`, border: `1px solid ${color}44` }}>
+      <div className="hidden lg:block p-2.5 rounded-xl shrink-0" style={{ backgroundColor: `${color}22`, border: `1px solid ${color}44` }}>
         <Icon size={16} style={{ color }} />
       </div>
       <div className="min-w-0">
-        <div className="text-xs font-medium mb-0.5" style={{ color: '#64748b' }}>{label}</div>
-        <div className="text-lg font-black leading-none" style={{ color }}>{value}</div>
-        {sub && <div className="text-[10px] mt-0.5" style={{ color: '#475569' }}>{sub}</div>}
+        <div className="text-xs font-medium mb-0.5" style={{ color: '#a6a0bd' }}>{label}</div>
+        <div className="text-base xl:text-lg font-black leading-tight break-words" style={{ color }}>{value}</div>
+        {sub && <div className="text-[10px] mt-0.5" style={{ color: '#9993b0' }}>{sub}</div>}
       </div>
     </div>
   )
@@ -362,6 +362,11 @@ function LoyaltyCard({ acc, onEdit, onDelete, onSell }) {
   )
 }
 
+const skillOf = account => getLoyaltyInfo(account.loyaltyPoints).bonus
+// Alguns cadastros antigos incluem anotações depois do endereço.
+const emailOf = account => account.email?.match(/[\w.+%-]+@[\w.-]+\.[a-z]{2,}/i)?.[0] || 'Sem e-mail'
+const skillLabel = account => skillOf(account) ? '+' + skillOf(account) : 'Sem bônus'
+
 export default function LoyaltyModule() {
   const { settings, addLoyaltyAccount, updateLoyaltyAccount, deleteLoyaltyAccount } = useApp()
   const loyaltyAccounts = settings.loyaltyAccounts ?? []
@@ -369,6 +374,11 @@ export default function LoyaltyModule() {
   const [editing, setEditing]   = useState(null)
   const [selling, setSelling]   = useState(null)
   const [search, setSearch]     = useState('')
+  const [compact, setCompact] = useState(false)
+  const [status, setStatus] = useState('Todas')
+  const [skill, setSkill] = useState('')
+  const [feedback, setFeedback] = useState('')
+  const skills = [...new Set(loyaltyAccounts.map(skillOf))].sort((a,b) => b-a)
   const [filterServer, setFilterServer] = useState('Todos')
 
   const servers = settings.servers ?? []
@@ -387,19 +397,34 @@ export default function LoyaltyModule() {
   }), [loyaltyAccounts, cur])
 
   const filtered = useMemo(() => {
-    const q = search.toLowerCase()
+    const q = search.trim().toLowerCase()
     return loyaltyAccounts.filter(a => {
       const matchSearch = !q ||
         (a.email ?? '').toLowerCase().includes(q) ||
         (a.notes ?? '').toLowerCase().includes(q)
       const matchServer = filterServer === 'Todos' || a.server === filterServer || (!a.server && filterServer === 'Todos')
-      return matchSearch && matchServer
+      return matchSearch && matchServer &&
+        (skill === '' || skillOf(a) === Number(skill)) &&
+        (status === 'Todas' || (status === 'Vendidas') === (a.status === 'vendida'))
     })
-  }, [loyaltyAccounts, search, filterServer])
+  }, [loyaltyAccounts, search, filterServer, skill, status])
 
   const byLoyalty = (a, b) => (b.loyaltyPoints ?? 0) - (a.loyaltyPoints ?? 0)
   const available = filtered.filter(a => a.status !== 'vendida').sort(byLoyalty)
   const sold      = filtered.filter(a => a.status === 'vendida').sort(byLoyalty)
+
+  const rows = [...available, ...sold]
+  async function copyRows() {
+    try {
+      await navigator.clipboard.writeText(rows.map(a =>
+        [emailOf(a), skillLabel(a), formatCurrency(a.buyPrice || 0)].join(' — ')
+      ).join('\n'))
+      setFeedback('Lista copiada')
+    } catch {
+      setFeedback('O navegador bloqueou a cópia')
+    }
+    setTimeout(() => setFeedback(''), 3000)
+  }
 
   const renderCard = (acc) => (
     <LoyaltyCard
@@ -424,7 +449,7 @@ export default function LoyaltyModule() {
             </div>
             <div>
               <h2 className="text-lg font-black text-white">Contas Fidelidade</h2>
-              <p className="text-xs mt-0.5" style={{ color: '#64748b' }}>
+              <p className="text-xs mt-0.5" style={{ color: '#a6a0bd' }}>
                 {loyaltyAccounts.length} conta{loyaltyAccounts.length !== 1 ? 's' : ''} cadastrada{loyaltyAccounts.length !== 1 ? 's' : ''}
               </p>
             </div>
@@ -437,7 +462,7 @@ export default function LoyaltyModule() {
         </div>
 
         {/* Stats cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <StatCard icon={Users}       label="Disponíveis"  value={stats.available}           color="#a78bfa" />
           <StatCard icon={CheckCircle} label="Vendidas"     value={stats.sold}                color="#4ade80" />
           <StatCard icon={Star}        label="Este mês"     value={stats.thisMonth}           color="#fbbf24" sub="vendidas" />
@@ -452,7 +477,7 @@ export default function LoyaltyModule() {
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#4b5563' }} />
             <input
               type="text"
-              placeholder="Buscar por email ou observação…"
+              aria-label="Buscar conta" placeholder="E-mail ou observação"
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-2 rounded-xl text-sm text-white outline-none"
@@ -461,7 +486,7 @@ export default function LoyaltyModule() {
           </div>
           {servers.length > 0 && (
             <select
-              value={filterServer}
+              aria-label="Servidor" value={filterServer}
               onChange={e => setFilterServer(e.target.value)}
               className="px-3 py-2 rounded-xl text-sm text-white outline-none"
               style={{ backgroundColor: '#1a1025', border: '1px solid #3a3050' }}>
@@ -469,6 +494,28 @@ export default function LoyaltyModule() {
               {servers.map(s => <option key={s}>{s}</option>)}
             </select>
           )}
+          <select aria-label="Skill" className="grow sm:grow-0 rounded-xl px-3 py-2 text-sm" style={INPUT_STYLE} value={skill} onChange={e => setSkill(e.target.value)}>
+            <option value="">Todas as skills</option>
+            {skills.map(n => <option value={n} key={n}>{n ? '+' + n + ' skill' : 'Sem bônus'}</option>)}
+          </select>
+          <div className="w-full flex flex-wrap gap-3 items-center text-xs font-semibold">
+            <div className="flex p-1 bg-[#211830] rounded-xl">
+              {['Todas','Disponíveis','Vendidas'].map(label =>
+                <button key={label} aria-pressed={status === label} onClick={() => setStatus(label)}
+                  className={status === label ? 'rounded-lg px-3 py-2 bg-violet-600' : 'px-3 py-2 text-slate-300 hover:text-white'}>{label}</button>)}
+            </div>
+            <span className="text-slate-300 tabular-nums" aria-live="polite">{rows.length} de {loyaltyAccounts.length}</span>
+            {(skill || search || filterServer !== 'Todos' || status !== 'Todas') &&
+              <button className="text-violet-300 underline" onClick={() => { setSearch(''); setFilterServer('Todos'); setSkill(''); setStatus('Todas') }}>Limpar filtros</button>}
+            <div className="flex gap-2 ml-auto">
+              <button onClick={copyRows} disabled={!rows.length} className="flex items-center gap-2 rounded-lg border border-violet-400/30 px-3 py-2 text-violet-200 disabled:opacity-40">
+                <Copy size={14} /> <span role="status">{feedback || 'Copiar lista'}</span>
+              </button>
+              <button onClick={() => setCompact(!compact)} className="flex items-center gap-2 rounded-lg bg-violet-500/20 px-3 py-2">
+                {compact ? <><LayoutGrid size={15} /> Cartões</> : <><List size={15} /> Lista</>}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -482,13 +529,29 @@ export default function LoyaltyModule() {
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 text-gray-600">
           <Search size={28} className="mx-auto mb-3 opacity-20" />
-          <div className="text-sm">Nenhuma conta encontrada para "{search}".</div>
+          <div className="text-sm">Nenhuma conta corresponde aos filtros.</div>
+        </div>
+      ) : compact ? (
+        <div className="rounded-2xl border border-violet-400/20 overflow-hidden bg-[#1b142b] text-sm">
+          <div className="grid grid-cols-[1fr_auto_6rem] gap-2 px-3 py-3 text-xs text-slate-300 bg-violet-500/10">
+            <span>E-mail</span><span>Skill</span><span className="text-right">Valor pago</span>
+          </div>
+          {rows.map(a => (
+            <button key={a.id} onClick={() => setEditing(a)} title="Editar conta"
+              className="w-full grid grid-cols-[minmax(0,1fr)_auto_6rem] gap-2 px-3 py-3 items-center text-left border-t border-white/5 hover:bg-violet-500/10 tabular-nums">
+              <span className="break-all">{emailOf(a)}
+                <span className={a.status === 'vendida' ? 'block text-xs text-slate-400' : 'block text-xs text-emerald-300'}>{a.status === 'vendida' ? 'Vendida' : 'Disponível'}</span>
+              </span>
+              <strong className="text-violet-300">{skillLabel(a)}</strong>
+              <span className="text-right">{formatCurrency(a.buyPrice || 0)}</span>
+            </button>
+          ))}
         </div>
       ) : (
         <div className="space-y-8">
           {/* Em estoque */}
           {available.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
               {available.map(renderCard)}
             </div>
           )}
@@ -504,7 +567,7 @@ export default function LoyaltyModule() {
                 </span>
                 <div className="flex-1 h-px" style={{ backgroundColor: '#1f2937' }} />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 opacity-70">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4 opacity-70">
                 {sold.map(renderCard)}
               </div>
             </div>
