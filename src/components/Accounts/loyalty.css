@@ -1,0 +1,32 @@
+/* Mantém as contas próximas e amplia a leitura em monitores largos. */
+.loyalty-page {
+  max-width: 1500px;
+  margin-inline: auto;
+  --reading-scale: 1;
+  zoom: var(--reading-scale);
+}
+@media (min-width: 1750px) and (min-height: 850px) {
+  .loyalty-page { --reading-scale: 1.15; }
+}
+@media (min-width: 2200px) and (min-height: 1000px) {
+  .loyalty-page { --reading-scale: 1.35; }
+}
+@media (min-width: 3000px) and (min-height: 1250px) {
+  .loyalty-page { --reading-scale: 1.7; }
+}
+.loyalty-page .fixed { zoom: calc(1 / var(--reading-scale)); }
+.loyalty-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+.loyalty-card { container-type: inline-size; }
+.loyalty-row { grid-template-columns: minmax(0, 1fr) 6rem 9rem; }
+.loyalty-row > :nth-child(2) { text-align: center; }
+@container (max-width: 385px) {
+  .loyalty-prices { grid-template-columns: 1fr; }
+  .loyalty-prices > div { display: flex; align-items: baseline; justify-content: space-between; }
+}
+@media (max-width: 640px) {
+  .loyalty-row { grid-template-columns: minmax(0, 1fr) 3.5rem 6.5rem; font-size: 14px; }
+  .loyalty-page button[aria-pressed] { padding-inline: 8px; }
+}
+.loyalty-page:has(.loyalty-row) { max-width: 940px; }

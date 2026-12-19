@@ -939,9 +939,9 @@ export default function AccountsModule() {
   }
 
   return (
-    <div className="p-3 sm:p-6 space-y-5">
+    <div className={activeTab === 'loyalty' ? 'loyalty-page p-3 sm:p-5 space-y-3' : 'p-3 sm:p-6 space-y-5'}>
       {/* Page title */}
-      <h1 className="text-2xl font-bold text-white">Contas</h1>
+      <h1 className={activeTab === 'loyalty' ? 'sr-only' : 'text-2xl font-bold text-white'}>Contas</h1>
 
       {/* Tab switcher */}
       <div className="flex gap-1 p-1 rounded-xl" style={{ backgroundColor: '#1a1025', border: '1px solid #3a3050', width: 'fit-content' }}>

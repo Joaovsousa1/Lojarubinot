@@ -1,3 +1,4 @@
+import './loyalty.css'
 import React, { useState, useMemo } from 'react'
 import { Copy, LayoutGrid, List, Plus, Pencil, Trash2, Star, DollarSign, Search, TrendingUp, Users, CheckCircle } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
@@ -254,11 +255,10 @@ function LoyaltyCard({ acc, onEdit, onDelete, onSell }) {
   const info    = getLoyaltyInfo(acc.loyaltyPoints ?? 0)
 
   return (
-    <div className="rounded-2xl overflow-hidden flex flex-col transition-transform duration-150 hover:scale-[1.02]"
+    <div className="loyalty-card rounded-2xl overflow-hidden flex flex-col transition-transform duration-150 hover:scale-[1.02]"
       style={{
         backgroundColor: '#1e1630',
         border: `1px solid ${isSold ? '#16a34a30' : '#7c3aed30'}`,
-        opacity: isSold ? 0.75 : 1,
       }}>
 
       {/* Topo colorido com loyalty em destaque */}
@@ -270,16 +270,16 @@ function LoyaltyCard({ acc, onEdit, onDelete, onSell }) {
               <div className="text-2xl font-black leading-none" style={{ color: '#c084fc' }}>
                 +{info.bonus} <span className="text-base font-bold" style={{ color: '#a78bfa' }}>skill</span>
               </div>
-              <div className="text-xs mt-1" style={{ color: '#6d4aab' }}>{info.title}</div>
+              <div className="text-sm mt-1" style={{ color: '#c4b5fd' }}>{info.title}</div>
             </>
           ) : (
-            <div className="text-sm font-semibold text-gray-500">Sem loyalty</div>
+            <div className="text-sm font-semibold text-slate-300">Sem loyalty</div>
           )}
         </div>
         <div className="flex flex-col items-end gap-1.5">
           <StatusBadge status={acc.status} />
           {acc.loyaltyPoints > 0 && (
-            <span className="text-[11px] font-medium" style={{ color: '#6d4aab' }}>
+            <span className="text-sm font-medium" style={{ color: '#c4b5fd' }}>
               {formatNumber(acc.loyaltyPoints)} pts
             </span>
           )}
@@ -291,13 +291,13 @@ function LoyaltyCard({ acc, onEdit, onDelete, onSell }) {
 
         {/* Email + server */}
         <div>
-          <div className="text-sm font-semibold text-white truncate">{acc.email || '—'}</div>
+          <div className="text-base font-semibold text-white [overflow-wrap:anywhere]">{acc.email || '—'}</div>
           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
             {acc.server && acc.server !== 'Todos' && (
-              <span className="text-xs text-gray-500">{acc.server}</span>
+              <span className="text-sm text-slate-300">{acc.server}</span>
             )}
             {acc.vipDays > 0 && (
-              <span className="text-xs px-1.5 py-0.5 rounded font-medium"
+              <span className="text-sm px-1.5 py-0.5 rounded font-medium"
                 style={{ backgroundColor: '#78350f22', color: '#fbbf24', border: '1px solid #78350f44' }}>
                 {formatNumber(acc.vipDays)}d VIP
               </span>
@@ -308,21 +308,21 @@ function LoyaltyCard({ acc, onEdit, onDelete, onSell }) {
         {/* Preços */}
         <div className="rounded-xl px-3 py-2.5 mt-auto"
           style={{ backgroundColor: '#130e1e', border: '1px solid #2a2040' }}>
-          <div className="grid grid-cols-3 gap-1 text-center">
+          <div className="loyalty-prices grid grid-cols-3 gap-1 text-center tabular-nums">
             <div>
-              <div className="text-[10px] text-gray-600 mb-0.5">Compra</div>
-              <div className="text-xs font-semibold text-gray-300">{formatCurrency(acc.buyPrice)}</div>
+              <div className="text-sm text-slate-300 mb-0.5">Compra</div>
+              <div className="text-base font-bold text-white">{formatCurrency(acc.buyPrice)}</div>
             </div>
             <div>
-              <div className="text-[10px] text-gray-600 mb-0.5">Venda</div>
-              <div className="text-xs font-semibold text-white">
+              <div className="text-sm text-slate-300 mb-0.5">Venda</div>
+              <div className="text-base font-semibold text-white">
                 {acc.sellPrice > 0 ? formatCurrency(acc.sellPrice) : <span className="text-gray-600">—</span>}
               </div>
             </div>
             <div>
-              <div className="text-[10px] text-gray-600 mb-0.5">Lucro</div>
-              <div className="text-xs font-bold"
-                style={{ color: isSold ? (profit >= 0 ? '#4ade80' : '#f87171') : '#374151' }}>
+              <div className="text-sm text-slate-300 mb-0.5">Lucro</div>
+              <div className="text-base font-bold"
+                style={{ color: isSold ? (profit >= 0 ? '#4ade80' : '#f87171') : '#94a3b8' }}>
                 {isSold ? formatCurrency(profit) : '—'}
               </div>
             </div>
@@ -330,11 +330,11 @@ function LoyaltyCard({ acc, onEdit, onDelete, onSell }) {
         </div>
 
         {isSold && acc.dateSold && (
-          <div className="text-[10px] text-gray-600">Vendida em {formatDate(acc.dateSold)}</div>
+          <div className="text-sm text-slate-300">Vendida em {formatDate(acc.dateSold)}</div>
         )}
 
         {acc.notes && (
-          <div className="text-xs text-gray-600 italic truncate">{acc.notes}</div>
+          <div className="text-sm text-slate-300 italic truncate">{acc.notes}</div>
         )}
       </div>
 
@@ -342,18 +342,18 @@ function LoyaltyCard({ acc, onEdit, onDelete, onSell }) {
       <div className="px-3 pb-3 flex gap-2">
         {!isSold && (
           <button onClick={onSell}
-            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-bold"
+            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-base font-bold"
             style={{ backgroundColor: '#15803d', color: '#fff' }}>
             <DollarSign size={12} /> Vender
           </button>
         )}
         <button onClick={onEdit}
-          className="flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-medium"
+          className="flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-sm font-medium"
           style={{ backgroundColor: '#2d1b5e', color: '#c084fc', border: '1px solid #4c1d95' }}>
           <Pencil size={12} /> Editar
         </button>
         <button onClick={onDelete}
-          className="py-2 px-3 rounded-xl text-xs"
+          className="py-2 px-3 rounded-xl text-sm"
           style={{ backgroundColor: '#1a1025', color: '#6b7280', border: '1px solid #2a2040' }}>
           <Trash2 size={12} />
         </button>
@@ -437,7 +437,7 @@ export default function LoyaltyModule() {
   )
 
   return (
-    <div className="space-y-6">
+    <div className={compact ? "space-y-4 max-w-[900px] mx-auto" : "space-y-4"}>
 
       {/* Header principal */}
       <div className="rounded-2xl p-5"
@@ -498,7 +498,7 @@ export default function LoyaltyModule() {
             <option value="">Todas as skills</option>
             {skills.map(n => <option value={n} key={n}>{n ? '+' + n + ' skill' : 'Sem bônus'}</option>)}
           </select>
-          <div className="w-full flex flex-wrap gap-3 items-center text-xs font-semibold">
+          <div className="w-full flex flex-wrap gap-3 items-center text-sm font-semibold">
             <div className="flex p-1 bg-[#211830] rounded-xl">
               {['Todas','Disponíveis','Vendidas'].map(label =>
                 <button key={label} aria-pressed={status === label} onClick={() => setStatus(label)}
@@ -532,18 +532,18 @@ export default function LoyaltyModule() {
           <div className="text-sm">Nenhuma conta corresponde aos filtros.</div>
         </div>
       ) : compact ? (
-        <div className="rounded-2xl border border-violet-400/20 overflow-hidden bg-[#1b142b] text-sm">
-          <div className="grid grid-cols-[1fr_auto_6rem] gap-2 px-3 py-3 text-xs text-slate-300 bg-violet-500/10">
+        <div className="rounded-2xl border border-violet-400/20 overflow-hidden bg-[#1b142b] text-base">
+          <div className="grid loyalty-row gap-2 px-3 py-3 text-sm text-slate-200 bg-violet-500/10">
             <span>E-mail</span><span>Skill</span><span className="text-right">Valor pago</span>
           </div>
           {rows.map(a => (
             <button key={a.id} onClick={() => setEditing(a)} title="Editar conta"
-              className="w-full grid grid-cols-[minmax(0,1fr)_auto_6rem] gap-2 px-3 py-3 items-center text-left border-t border-white/5 hover:bg-violet-500/10 tabular-nums">
+              className="w-full grid loyalty-row gap-2 px-3 py-3 items-center text-left border-t border-white/5 hover:bg-violet-500/10 tabular-nums">
               <span className="break-all">{emailOf(a)}
                 <span className={a.status === 'vendida' ? 'block text-xs text-slate-400' : 'block text-xs text-emerald-300'}>{a.status === 'vendida' ? 'Vendida' : 'Disponível'}</span>
               </span>
               <strong className="text-violet-300">{skillLabel(a)}</strong>
-              <span className="text-right">{formatCurrency(a.buyPrice || 0)}</span>
+              <span className="text-right font-bold">{formatCurrency(a.buyPrice || 0)}</span>
             </button>
           ))}
         </div>
@@ -551,7 +551,7 @@ export default function LoyaltyModule() {
         <div className="space-y-8">
           {/* Em estoque */}
           {available.length > 0 && (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
+            <div className="grid loyalty-grid gap-4">
               {available.map(renderCard)}
             </div>
           )}
@@ -567,7 +567,7 @@ export default function LoyaltyModule() {
                 </span>
                 <div className="flex-1 h-px" style={{ backgroundColor: '#1f2937' }} />
               </div>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4 opacity-70">
+              <div className="grid loyalty-grid gap-4">
                 {sold.map(renderCard)}
               </div>
             </div>
